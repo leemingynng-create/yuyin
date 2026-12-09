@@ -4,6 +4,13 @@
 
 [中文说明](README.zh-CN.md)
 
+<p align="center">
+  <img src="docs/media/demo-en.gif" width="240" alt="Yuyin on iPhone: the Device, Today, Summary and Settings tabs">
+  <img src="docs/media/en-today.jpg" width="240" alt="Today: a narrative timeline with a real quote, what went well and what could improve">
+  <img src="docs/media/en-summary.jpg" width="240" alt="Summary: up to three insights, and sparks that expire unless saved">
+</p>
+<p align="center"><sub>The app's built-in demo day. People and events are made up; nothing here is a real recording.</sub></p>
+
 Yuyin turns a small open-hardware pendant into an all-day personal recorder: it listens, your iPhone relays the audio to **your own computer**, which transcribes it locally, tells you who was speaking, and (optionally) asks an AI to turn the day into a short narrative — what you did, where the stress was, what went well, and the ideas you said out loud.
 
 - **Local first.** Speech-to-text, speaker recognition and sound classification run on your Mac/Linux box (Qwen3-ASR + SenseVoice via [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)). No cloud account.

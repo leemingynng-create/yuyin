@@ -4,6 +4,13 @@
 
 [English](README.md)
 
+<p align="center">
+  <img src="docs/media/demo-zh.gif" width="240" alt="余音 iPhone App：设备、今日、总结、设置四栏">
+  <img src="docs/media/zh-today.jpg" width="240" alt="今日：叙事时间流，带一句原话、做得好和可改进">
+  <img src="docs/media/zh-summary.jpg" width="240" alt="总结：最多三条洞察，灵感不收藏就清走">
+</p>
+<p align="center"><sub>App 自带的演示数据。人和事都是编的，不是真实录音。</sub></p>
+
 余音把一个小小的开源硬件吊坠变成全天的个人记录器：吊坠听，iPhone 把声音转给**你自己的电脑**，电脑在本地转成文字、认出哪句是你说的，再（可选）请 AI 把这一天整理成几句话——做了什么、哪里压力大、哪里做得好、你随口说出的想法。
 
 - **本地优先**：转写、认人、声音分类都在你的 Mac / Linux 上跑（Qwen3-ASR + SenseVoice，基于 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)），不用任何云账号。
