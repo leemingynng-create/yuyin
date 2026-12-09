@@ -31,7 +31,7 @@
 **1. 家里的电脑**（一条命令，约 10 分钟，第一次下载约 1.3 GB 模型）
 
 ```sh
-git clone https://github.com/OWNER/yuyin && cd yuyin
+git clone https://github.com/leemingynng-create/yuyin && cd yuyin
 ./setup.sh
 ```
 

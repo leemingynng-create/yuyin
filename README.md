@@ -31,7 +31,7 @@ You need: a Mac (Apple Silicon recommended) or a Linux box that stays on, an iPh
 **1. Home server** (one command, ~10 minutes, downloads ~1.3 GB of models once)
 
 ```sh
-git clone https://github.com/OWNER/yuyin && cd yuyin
+git clone https://github.com/leemingynng-create/yuyin && cd yuyin
 ./setup.sh
 ```
 
