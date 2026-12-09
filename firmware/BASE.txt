@@ -1,0 +1,1 @@
+基于 BasedHardware/omi tag Friend_v1.0.4 的 firmware/firmware_v1.0（58407fb0c4）。不要基于 main 的 omi/firmware/devkit：那份配 DevKit 1 会启动即死（2026-12-02 实测）。

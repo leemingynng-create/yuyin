@@ -1,0 +1,17 @@
+# local settings & secrets — never commit
+.env
+*.env
+server/.env
+app/ios/Config.xcconfig
+app/ios/*.xcodeproj/
+app/ios/Yuyin/Info.plist
+DerivedData/
+build/
+# runtime data and downloaded models
+data/
+models/
+*.db
+*.opk
+__pycache__/
+.venv/
+.DS_Store

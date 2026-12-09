@@ -1,0 +1,52 @@
+import SwiftUI
+
+@main
+struct YuyinApp: App {
+    @StateObject private var app = AppModel()
+    init() { SnapTool.runIfAsked() }
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environmentObject(app).environmentObject(app.pendant).environmentObject(app.store).environmentObject(app.context).environmentObject(app.dog)
+                .environmentObject(ServerLink.shared)
+                .tint(.tint)
+        }
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject var app: AppModel
+    private var link: ServerLink { ServerLink.shared }      // 不订阅：它每次试地址都会变，订阅了整个 App 都跟着重画
+    @State private var notice: String?
+    var body: some View {
+        TabView(selection: $app.tab) {
+            HomeView().tabItem { Label("设备", systemImage: "dot.radiowaves.left.and.right") }.tag(0)
+            RecordView().tabItem { Label("今日", systemImage: "text.line.first.and.arrowtriangle.forward") }.tag(1)
+            SummaryV5View().tabItem { Label("总结", systemImage: "sparkles") }.tag(2)
+            SettingsView().tabItem { Label("设置", systemImage: "gearshape") }.tag(3)
+        }
+        .onAppear {
+            link.onChange = { [store = app.store, context = app.context] in store.kick(); context.flush() }
+            link.start()
+            if !ProcessInfo.processInfo.arguments.contains("-shot") {      // 截图时不弹权限。一个接一个问：通知 → 健康（新加的几样）→ 日历
+                Task { await Notifier.shared.askAsync(); await app.context.askNew() }
+            }
+            let args = ProcessInfo.processInfo.arguments           // 调试用：-pair <配对链接>，和点链接是一回事
+            if let i = args.firstIndex(of: "-pair"), i + 1 < args.count { Task { notice = await link.pair(link: args[i + 1]); app.tab = 3 } }
+        }
+        .onOpenURL { url in                                   // 点了配对链接：yuyin://pair?u=…&c=…
+            Task { notice = await link.pair(link: url.absoluteString); app.tab = 3 }
+        }
+        .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) { Button("好") {} }
+    }
+}
+
+struct Card<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        content.padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.line.opacity(0.6), lineWidth: 0.8))
+            .shadow(color: Color(red: 0.06, green: 0.1, blue: 0.2).opacity(0.08), radius: 8, y: 2)
+    }
+}

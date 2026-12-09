@@ -1,0 +1,7 @@
+# Home server + local speech service (Python 3.10+)
+aiohttp>=3.9
+numpy>=1.26
+sherpa-onnx>=1.12.20
+qrcode>=7.4
+# Only needed when YUYIN_LLM_PROVIDER=anthropic
+anthropic

@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- App 图标：吊坠的简笔画（用户 11-30 定的：不要背景、不要 3D、简笔画）。
+     ?v=light 白底黑线（主图标，iOS 要求不透明）· dark 透明底白线 · tinted 透明底白线（系统上色）。sh render-line.sh 出三张 -->
+<style>html,body{margin:0;width:1024px;height:1024px;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c" width="1024" height="1024"></canvas>
+<script>
+var v = (/v=(\w+)/.exec(location.search) || [])[1] || 'light';
+var g = document.getElementById('c').getContext('2d');
+if (v === 'light') { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1024, 1024); }
+var ink = v === 'light' ? '#16181d' : '#ffffff';
+var accent = v === 'light' ? '#0a70d6' : v === 'dark' ? '#5aa9ff' : '#ffffff';
+// 圆角多边形
+function poly(pts, r) {
+  g.beginPath();
+  var n = pts.length, m = [(pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2];
+  g.moveTo(m[0], m[1]);
+  for (var i = 0; i < n; i++) { var a = pts[i], b = pts[(i + 1) % n]; g.arcTo(a[0], a[1], b[0], b[1], r); }
+  g.closePath();
+}
+g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = ink;
+var dy = 36;
+// 外壳：上边宽、往下收成一个圆钝的尖（照吊坠正面）
+g.lineWidth = 46;
+poly([[262, 318 + dy], [762, 318 + dy], [842, 450 + dy], [575, 868 + dy], [449, 868 + dy], [182, 450 + dy]], 64);
+g.stroke();
+// 挂绳环
+g.lineWidth = 40;
+poly([[446, 318 + dy], [462, 206 + dy], [562, 206 + dy], [578, 318 + dy]], 26);
+g.stroke();
+// 正面的倒三角压线
+g.lineWidth = 26;
+poly([[352, 448 + dy], [672, 448 + dy], [512, 724 + dy]], 34);
+g.stroke();
+// 麦克风小孔（亮色）
+g.fillStyle = accent; g.beginPath(); g.arc(512, 536 + dy, 22, 0, Math.PI * 2); g.fill();
+</script></body></html>

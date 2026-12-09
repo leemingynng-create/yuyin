@@ -1,0 +1,11 @@
+// Copy to Config.xcconfig (git-ignored) — or run ./configure.sh which does it for you.
+// Your Apple Developer Team ID (Xcode → Settings → Accounts → your team). A free Apple ID works too.
+YUYIN_TEAM =
+// Any unique reverse-DNS id, e.g. com.yourname.yuyin
+YUYIN_BUNDLE_ID = com.example.yuyin
+// Optional: bake your server address in, e.g. http:/$()/192.168.1.20:4450 (the $() keeps "//" from starting a comment).
+// You can leave these empty and pair by scanning the QR code that `server/yuyin pair` prints.
+YUYIN_URL =
+YUYIN_TOKEN =
+// HealthKit (heart rate, sleep). Use Yuyin/Yuyin-NoHealth.entitlements if your Apple ID cannot sign HealthKit.
+YUYIN_ENTITLEMENTS = Yuyin/Yuyin.entitlements
