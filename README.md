@@ -35,6 +35,8 @@ git clone https://github.com/leemingynng-create/yuyin && cd yuyin
 ./setup.sh
 ```
 
+On a fresh Debian/Ubuntu, install the basics first: `sudo apt install -y git python3-venv libopus0 bzip2 curl`.
+
 It asks a few questions (language, where to store data, whether to use AI), installs two background services, and ends by printing a **pairing QR code**.
 
 **2. iPhone app** (builds with your own Apple ID — a free one works)

@@ -41,7 +41,12 @@ if [ "$OS" = Darwin ]; then
     brew install opus
   fi
 else
-  ldconfig -p 2>/dev/null | grep -q libopus.so.0 || { echo "Install libopus first, e.g.  sudo apt install libopus0  (then re-run)"; exit 1; }
+  need=""
+  ldconfig -p 2>/dev/null | grep -q libopus.so.0 || need="$need libopus0"
+  python3 -c "import ensurepip, venv" 2>/dev/null || need="$need python3-venv"
+  command -v bzip2 >/dev/null || need="$need bzip2"
+  command -v curl >/dev/null || need="$need curl"
+  [ -z "$need" ] || { echo "Install these first, then re-run / 先装这几样再重跑：  sudo apt install -y$need"; exit 1; }
 fi
 echo "✓ python3, libopus"
 
@@ -148,7 +153,9 @@ EOF
     echo "✓ systemd --user: yuyin-asr, yuyin-server  (journalctl --user -u yuyin-server -f)"
   fi
   printf "  waiting for the server"
-  for _ in $(seq 1 40); do curl -fs "http://127.0.0.1:${YUYIN_PORT}/health" >/dev/null 2>&1 && break; printf .; sleep 1; done; echo
+  up=0   # --noproxy: with http_proxy set, a request to 127.0.0.1 would go to the proxy and fail / 设了代理也要直连本机
+  for _ in $(seq 1 40); do curl -fs --noproxy '*' "http://127.0.0.1:${YUYIN_PORT}/health" >/dev/null 2>&1 && { up=1; break; }; printf .; sleep 1; done; echo
+  [ $up = 1 ] || echo "  The server did not answer within 40 s. Check its log (path printed above). / 服务 40 秒内没有应答，看上面写的日志。"
 else
   echo "Run manually in two terminals:  $PY asr/server.py   and   $PY server/yuyin_server.py"
 fi

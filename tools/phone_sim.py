@@ -9,7 +9,7 @@
 Env: YUYIN_URL (default http://127.0.0.1:4450), YUYIN_TOKEN or the token file in YUYIN_DATA (default ~/yuyin-data/token),
 YUYIN_DEVICE (default "sim").
 """
-import argparse, asyncio, ctypes, datetime, json, os, struct, sys, time, urllib.request, wave
+import argparse, asyncio, ctypes, datetime, json, os, struct, sys, time, urllib.parse, urllib.request, wave
 
 URL = os.environ.get("YUYIN_URL", "http://127.0.0.1:4450")
 DEVICE = os.environ.get("YUYIN_DEVICE", "sim")          # 做测试时换个名字，免得和以前的数据混在一起
@@ -18,12 +18,17 @@ RATE, FRAME, CHUNK_FRAMES = 16000, 160, 1000          # 1000 帧 = 10 秒
 LIB = ctypes.CDLL(next((p for p in ("/opt/homebrew/lib/libopus.dylib", "/usr/local/lib/libopus.dylib", "/usr/lib/x86_64-linux-gnu/libopus.so.0",
                                      "/usr/lib/aarch64-linux-gnu/libopus.so.0") if os.path.exists(p)), "libopus.so.0"))
 
+# 本机和局域网地址不走系统代理：设了 http_proxy 的机器上，发给 127.0.0.1 的请求会被代理挡成 502
+_HOST = urllib.parse.urlsplit(URL).hostname or ""
+OPEN = (urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+        if _HOST in ("127.0.0.1", "localhost", "::1") or _HOST.startswith(("192.168.", "10.")) else urllib.request.urlopen)
+
 
 def call(path, body=None):
     req = urllib.request.Request(URL + path, data=body, method="POST" if body is not None else "GET",
                                  headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/octet-stream",
                                           "User-Agent": "Yuyin-sim/1"})    # Cloudflare 会挡掉 Python 自带的那个名字（403）
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with OPEN(req, timeout=60) as r:
         return json.loads(r.read())
 
 

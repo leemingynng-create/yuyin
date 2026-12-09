@@ -35,6 +35,8 @@ git clone https://github.com/leemingynng-create/yuyin && cd yuyin
 ./setup.sh
 ```
 
+全新的 Debian / Ubuntu 先装这几样：`sudo apt install -y git python3-venv libopus0 bzip2 curl`。
+
 它会问几个问题（语言、数据放哪、用不用 AI），装好两个后台服务，最后打印一个**配对二维码**。
 
 **2. iPhone App**（用你自己的 Apple ID 编译，免费的也行）

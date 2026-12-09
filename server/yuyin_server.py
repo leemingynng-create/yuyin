@@ -4414,7 +4414,7 @@ def cli(argv):
             print(f"✗ {e}")
         import urllib.request
         try:
-            urllib.request.urlopen(f"{ASR}/health", timeout=3)
+            urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"{ASR}/health", timeout=3)   # 不走系统代理：设了 http_proxy 时连本机会被代理挡成 502
             print(f"✓ asr service: {ASR}")
         except Exception as e:                          # noqa: BLE001
             print(f"✗ asr service not reachable ({ASR}): {e}")
