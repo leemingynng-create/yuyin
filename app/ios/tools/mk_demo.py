@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成演示用的「一整天」：Yuyin/demo-day.json（App 带 -demo 启动时用它，不连家里的服务）。
+"""生成演示用的「一整天」：Yuyin/demo-day.json 和英文的 demo-day.en.json（App 带 -demo 启动时用，不连家里的服务）。
 
 地点、人名、对话都是编的。路线是苹果地图给的真实步行路线（demo-route.json，用 App 的 -route 开发参数取的），
 所以画在地图上是贴着街道走的。时间都写成「当天第几分钟」，App 里再换成当天的时刻。
@@ -112,10 +112,64 @@ def bpm(m):
     return K[-1][1]
 
 
+# 英文那一份：同一条路线、同样的心率和时间，只把地名和每句话换成英文（界面是英文时 App 读 demo-day.en.json）
+PLACES_EN = {"青枫苑": "Maple Court", "星桥大厦": "Starbridge Tower", "禾里小馆": "Hari's Diner", "湖边步道": "Lakeside Trail", "": ""}
+EN = {
+    "今天降温了，你带件外套再出门。": "It's colder today. Take a jacket before you head out.",
+    "咖啡豆快没了，周末记得买。": "We're almost out of coffee beans. Remember to get some this weekend.",
+    "晚上想吃什么？要不我下班顺路买点菜。": "What do you want for dinner? I can pick up groceries on my way back.",
+    "那就番茄牛腩，再炒个青菜。": "Tomato beef stew then, and some stir-fried greens.",
+    "钥匙我放鞋柜上了啊。": "I left the keys on the shoe cabinet.",
+    "喂老陈，我大概八点五十到。": "Hey Dan, I'll be there around 8:50.",
+    "评审的材料我昨晚发群里了，你先看第三页。": "I posted the review deck in the group last night. Look at page three first.",
+    "对，就是排期那一页，我觉得有风险。": "Right, the schedule page. I think it's risky.",
+    "行，到了当面说。": "OK, let's talk when I get in.",
+    "人齐了，先过一下这周的进度。": "Everyone's here. Let's go through this week's progress.",
+    "小周，上传那块上周说的重试，做完了吗？": "Zoe, the upload retry we talked about last week. Is it done?",
+    "做完了，断网再连上会自动补传，昨天测了两小时没丢。": "Done. It re-sends by itself once the network is back. I tested for two hours yesterday and lost nothing.",
+    "耗电还是有点快，一天下来撑不到晚上。": "Battery still drains a bit fast. It doesn't last until the evening.",
+    "那先把采样的间隔调一下，周三再看数据。": "Then adjust the sampling interval first, and we'll look at the data on Wednesday.",
+    "设计稿今天下午能出第二版。": "The second version of the design will be ready this afternoon.",
+    "好，今天就到这，有问题群里说。": "Good, that's it for today. Questions go in the group.",
+    "小周，这个接口你那边周四能给吗？": "Zoe, can you have this API ready by Thursday?",
+    "周四有点赶，周五上午行不行？": "Thursday is tight. Would Friday morning work?",
+    "可以，那我先用假数据把页面搭起来。": "Sure. I'll build the page with fake data for now.",
+    "好，文档我一会儿补上。": "OK, I'll add the docs in a bit.",
+    "老板，两份牛肉饭，一份不要香菜。": "Two beef rice bowls, please. One without cilantro.",
+    "你上次说想搬去离公司近一点，看房了吗？": "You said you wanted to move closer to the office. Have you looked at places?",
+    "看了两套，一套朝北，一套要爬六楼。": "Two so far. One faces north, the other is a sixth-floor walk-up.",
+    "朝北的冬天太冷了，我住过，真不行。": "North-facing is too cold in winter. I've lived in one. Really not worth it.",
+    "大刘说周六去攀岩，你来不来？": "Leo says climbing on Saturday. Are you coming?",
+    "来啊，我都两个月没动了。": "I'm in. I haven't moved in two months.",
+    "这家的汤不错，下次还来。": "The soup here is good. Let's come back.",
+    "这个排期我不同意，测试的时间被压没了。": "I don't agree with this schedule. Testing time has been squeezed to nothing.",
+    "上次就是这样赶出来的，上线第二天就回滚了。": "Last time we rushed it like this and rolled back the day after launch.",
+    "我不是针对谁，我是说这个风险得有人担。": "This isn't about anyone. I'm saying someone has to own this risk.",
+    "要么砍功能，要么往后挪一周，二选一。": "Either cut features or push it back a week. Pick one.",
+    "好，那就砍掉导出，其他不动。": "OK, cut export and leave the rest.",
+    "我把改完的排期今天发出来，大家明早确认。": "I'll send the revised schedule today. Please confirm tomorrow morning.",
+    "辛苦各位，刚才我语气有点急，别介意。": "Thanks, everyone. I was a bit sharp just now, sorry about that.",
+    "喂大刘，周六几点？": "Hey Leo, what time on Saturday?",
+    "十点岩馆门口见，我带粉袋。": "Ten at the gym entrance. I'll bring the chalk bag.",
+    "小周也来，三个人正好轮着打保护。": "Zoe's coming too. Three of us can take turns belaying.",
+    "行，到时候见。": "Great, see you then.",
+    "今天开会有点上头，现在走走好多了。": "I got worked up in that meeting today. Walking helps.",
+    "你看那边的晚霞，跟昨天完全不一样。": "Look at that sunset. Nothing like yesterday's.",
+    "其实我也知道不该那么急，但那个排期真的不行。": "I know I shouldn't have been so sharp, but that schedule really doesn't work.",
+    "嗯，你说得对，下次我先私下聊。": "Yeah, you're right. Next time I'll talk to them in private first.",
+    "走到那个亭子就往回吧，有点饿了。": "Let's turn back at the pavilion. I'm getting hungry.",
+    "牛腩要炖多久？我想早点吃上。": "How long does the stew take? I'd like to eat early.",
+    "今天走了一万多步，腿有点酸。": "Over ten thousand steps today. My legs are sore.",
+    "明天早上提醒我带充电线。": "Remind me to take the charging cable tomorrow morning.",
+    "周六攀岩的鞋放哪了？": "Where did I put my climbing shoes for Saturday?",
+    "找到了，在阳台的箱子里。": "Found them, in the box on the balcony.",
+}
+
 hr = [[m, bpm(m)] for m in range(440, 1331, 2)]
-segs = [{"a": hm(ls[0][0]), "b": hm(end) + 0.6, "lines": [[hm(t) + (i % 3) * 0.2, s] for i, (t, s) in enumerate(ls)]} for end, ls in talks]
-out = {"track": track, "hr": hr, "places": [[hm(t), n] for t, n in places], "segs": segs, "recorded_min": 13 * 60 + 40}
-p = os.path.join(HERE, "..", "Yuyin", "demo-day.json")
-json.dump(out, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
 km = sum(dist(track[i][1:], track[i + 1][1:]) for i in range(len(track) - 1)) / 1000
-print(f"{os.path.normpath(p)}：{len(track)} 个位置点，走了 {km:.1f} 公里，{len(hr)} 个心率点，{len(segs)} 段 {sum(len(s['lines']) for s in segs)} 句，{os.path.getsize(p) / 1024:.0f} KB")
+for name, say, where in (("demo-day.json", lambda s: s, lambda n: n), ("demo-day.en.json", EN.__getitem__, PLACES_EN.__getitem__)):
+    segs = [{"a": hm(ls[0][0]), "b": hm(end) + 0.6, "lines": [[hm(t) + (i % 3) * 0.2, say(s)] for i, (t, s) in enumerate(ls)]} for end, ls in talks]
+    out = {"track": track, "hr": hr, "places": [[hm(t), where(n)] for t, n in places], "segs": segs, "recorded_min": 13 * 60 + 40}
+    p = os.path.join(HERE, "..", "Yuyin", name)
+    json.dump(out, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"{os.path.normpath(p)}：{len(track)} 个位置点，走了 {km:.1f} 公里，{len(hr)} 个心率点，{len(segs)} 段 {sum(len(s['lines']) for s in segs)} 句，{os.path.getsize(p) / 1024:.0f} KB")

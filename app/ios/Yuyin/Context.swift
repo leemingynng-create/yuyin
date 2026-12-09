@@ -123,7 +123,7 @@ final class ContextCollector: NSObject, ObservableObject, CLLocationManagerDeleg
 
     override init() {
         super.init()
-        if Config.demo { place = "青枫苑"; heart = 72; return }
+        if Config.demo { place = L10n.zh ? "青枫苑" : "Maple Court"; heart = 72; return }
         trackQ.onCount = { [weak self] n in self?.trackPending = n }
         hrQ.onCount = { [weak self] n in self?.hrPending = n }
         motionQ.onCount = { [weak self] n in self?.motionPending = n }

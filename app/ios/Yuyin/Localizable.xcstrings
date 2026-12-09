@@ -5713,6 +5713,16 @@
         }
       }
     },
+    "换了之后要重新打开余音才生效。日期和星期跟着界面语言走；家里的电脑写的内容（转写、总结）不变。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopen Yuyin for the change to take effect. Dates follow the interface language; what your home computer writes (transcripts, summaries) stays as it is."
+          }
+        }
+      }
+    },
     "换网络时自动重新试一遍。左滑删除；点右上角「编辑」拖动改顺序。": {
       "localizations": {
         "en": {
@@ -7119,6 +7129,26 @@
         }
       }
     },
+    "现在关掉": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close now"
+          }
+        }
+      }
+    },
+    "现在关掉余音，再点开一次。关着的时候不录。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Yuyin now, then open it again. It does not record while it is closed."
+          }
+        }
+      }
+    },
     "现在教": {
       "localizations": {
         "en": {
@@ -7491,6 +7521,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Motion"
+          }
+        }
+      }
+    },
+    "稍后": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
           }
         }
       }
@@ -8087,6 +8127,26 @@
         }
       }
     },
+    "语言": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
+    "语言换好了，点这里重新打开余音。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language changed. Tap here to reopen Yuyin."
+          }
+        }
+      }
+    },
     "说几句话，几分钟后就会出现在这里。": {
       "localizations": {
         "en": {
@@ -8253,6 +8313,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Follow-up"
+          }
+        }
+      }
+    },
+    "跟随系统": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow system"
           }
         }
       }
@@ -9241,6 +9311,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Capture & recognition"
+          }
+        }
+      }
+    },
+    "重新打开余音后生效": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopen Yuyin to apply"
           }
         }
       }

@@ -3,7 +3,11 @@ import SwiftUI
 @main
 struct YuyinApp: App {
     @StateObject private var app = AppModel()
-    init() { SnapTool.runIfAsked() }
+    init() {
+        SnapTool.runIfAsked()
+        if let v = Config.argText("-setlang"), AppLanguage.options.contains(v) { AppLanguage.set(v) }     // 测试用：-setlang system | zh-Hans | en，和在设置里点是一回事（下次打开生效）
+        if ProcessInfo.processInfo.arguments.contains("-langclose") { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { AppLanguage.closeToApply() } }   // 测试用：2 秒后走一遍「现在关掉」
+    }
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -32,6 +36,7 @@ struct RootView: View {
                 Task { await Notifier.shared.askAsync(); await app.context.askNew() }
             }
             let args = ProcessInfo.processInfo.arguments           // 调试用：-pair <配对链接>，和点链接是一回事
+            if args.contains("-tour") { Task { for t in [1, 2, 3, 0] { try? await Task.sleep(nanoseconds: 3_400_000_000); withAnimation { app.tab = t } } } }   // 录演示用：每 3.4 秒换一栏，最后回到第一栏
             if let i = args.firstIndex(of: "-pair"), i + 1 < args.count { Task { notice = await link.pair(link: args[i + 1]); app.tab = 3 } }
         }
         .onOpenURL { url in                                   // 点了配对链接：yuyin://pair?u=…&c=…

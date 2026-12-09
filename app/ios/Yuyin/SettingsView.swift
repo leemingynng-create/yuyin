@@ -17,7 +17,7 @@ struct SettingsView: View {
     @AppStorage("push_dev") private var pushDev = true
     @StateObject private var obs = ObsModel()
     @State private var showObs = Config.argText("-open") == "obs"
-    /// 截图、调试用：启动参数 -open src | push | ai | voice | asr | home | keep | about | hw | obs 直接进那一页。
+    /// 截图、调试用：启动参数 -open src | push | ai | voice | asr | home | keep | about | hw | lang | obs 直接进那一页。
     @State private var path: [String] = {
         let a = ProcessInfo.processInfo.arguments
         guard let i = a.firstIndex(of: "-open"), i + 1 < a.count, a[i + 1] != "obs" else { return [] }
@@ -65,6 +65,7 @@ struct SettingsView: View {
                             }
                         }
                     }.padding(.vertical, 4)
+                    NavigationLink(value: "lang") { SettingRow(icon: "globe", color: V5.blue, title: "语言", value: AppLanguage.name(AppLanguage.choice)) }
                     NavigationLink(value: "about") { SettingRow(icon: "info", color: .gray, title: "关于与演示", value: AboutView.version) }
                 } header: { Text("硬件、传输与外观") } footer: { VStack(spacing: 8) { PendingFooter(); Text("所有数据只传给你家里的电脑。").frame(maxWidth: .infinity) } }
                 .listRowBackground(V5.card)
@@ -83,6 +84,7 @@ struct SettingsView: View {
                     case "home": ServiceView()
                     case "keep": KeepView()
                     case "hw": HardwareView()
+                    case "lang": LanguageView()
                     default: AboutView()
                     }
                 }.scrollContentBackground(.hidden).background(V5Background())
@@ -279,6 +281,29 @@ struct KeepView: View {
             do { try await Server.call("/v1/settings", method: "POST", json: ["retain_days": v == 0 ? NSNull() : v as Any]) }
             catch { link.retainDays = old }
         }
+    }
+}
+
+// MARK: 语言：跟随系统 / 简体中文 / English（重新打开 App 后生效）
+
+struct LanguageView: View {
+    @State private var choice = AppLanguage.choice
+    @State private var ask = false
+    var body: some View {
+        List {
+            Section {
+                ForEach(AppLanguage.options, id: \.self) { c in
+                    Button { if c != choice { AppLanguage.set(c); choice = c; ask = true } } label: {
+                        HStack { Text(verbatim: AppLanguage.name(c)).foregroundStyle(Color.primary); Spacer(); if choice == c { Image(systemName: "checkmark").fontWeight(.semibold) } }
+                    }
+                }
+            } footer: { Text("换了之后要重新打开余音才生效。日期和星期跟着界面语言走；家里的电脑写的内容（转写、总结）不变。") }
+        }
+        .navigationTitle("语言").navigationBarTitleDisplayMode(.inline)
+        .alert("重新打开余音后生效", isPresented: $ask) {
+            Button("现在关掉") { AppLanguage.closeToApply() }
+            Button("稍后", role: .cancel) {}
+        } message: { Text("现在关掉余音，再点开一次。关着的时候不录。") }
     }
 }
 
