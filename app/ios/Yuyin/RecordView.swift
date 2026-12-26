@@ -324,28 +324,71 @@ struct Scrubber: View {
             let base = Double(day.base_hr ?? 60)
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 4).fill(Color.line.opacity(0.3)).frame(height: 16)
-                ForEach(scenes) { s in
-                    let a = Double(s.a - t0) / 60000, b = Double(s.b - t0) / 60000
-                    RoundedRectangle(cornerRadius: 3).fill(s.tint.opacity(s.hasTalk ? 1 : 0.4))
-                        .frame(width: max(2, (b - a) / 1440 * w), height: 16).offset(x: a / 1440 * w)
-                }
-                ForEach(Array(moving.enumerated()), id: \.offset) { _, x in          // 在动的时候：条下面一道深色
-                    Capsule().fill(Color.primary.opacity(0.7)).frame(width: max(3, (x.1 - x.0) / 1440 * w), height: 3).offset(x: x.0 / 1440 * w, y: 19)
-                }
-                Path { p in
-                    let pts = (day.hr ?? []).map { (Double($0.t - t0) / 60000 / 1440 * w, 58 - (min(115, max(45, $0.bpm)) - 45) / 70 * 36) }
-                    if let f = pts.first { p.move(to: CGPoint(x: f.0, y: f.1)); pts.dropFirst().forEach { p.addLine(to: CGPoint(x: $0.0, y: $0.1)) } }
-                }.stroke(Color.red.opacity(0.8), lineWidth: 1.2)
-                ForEach(Array((day.hr ?? []).filter { $0.bpm - base >= 15 }.enumerated()), id: \.offset) { _, h in
-                    Circle().fill(Color.red).frame(width: 3.5, height: 3.5)
-                        .offset(x: Double(h.t - t0) / 60000 / 1440 * w - 1.75, y: 58 - (min(115, max(45, h.bpm)) - 45) / 70 * 36 - 1.75)
-                }
-                Rectangle().fill(Color.primary).frame(width: 2, height: 64).offset(x: m / 1440 * w - 1, y: -2)
-                Circle().fill(Color.primary).frame(width: 12, height: 12).overlay(Circle().stroke(Color.card, lineWidth: 2)).offset(x: m / 1440 * w - 6, y: -8)
+                scenesLayer(w: w)
+                movingLayer(w: w)
+                hrLayer(w: w, base: base)
+                playheadLayer(w: w)
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { v in onDrag(); m = min(1439, max(0, v.location.x / w * 1440)) })
         }.frame(height: 62)
+    }
+
+    @ViewBuilder
+    private func scenesLayer(w: CGFloat) -> some View {
+        ForEach(scenes) { s in
+            let a = Double(s.a - t0) / 60000
+            let b = Double(s.b - t0) / 60000
+            RoundedRectangle(cornerRadius: 3)
+                .fill(s.tint.opacity(s.hasTalk ? 1 : 0.4))
+                .frame(width: max(2, (b - a) / 1440 * w), height: 16)
+                .offset(x: a / 1440 * w)
+        }
+    }
+
+    @ViewBuilder
+    private func movingLayer(w: CGFloat) -> some View {
+        ForEach(Array(moving.enumerated()), id: \.offset) { _, x in
+            Capsule()
+                .fill(Color.primary.opacity(0.7))
+                .frame(width: max(3, (x.1 - x.0) / 1440 * w), height: 3)
+                .offset(x: x.0 / 1440 * w, y: 19)
+        }
+    }
+
+    @ViewBuilder
+    private func hrLayer(w: CGFloat, base: Double) -> some View {
+        let points = day.hr ?? []
+        Path { p in
+            let pts: [(Double, Double)] = points.map { h in
+                let x = Double(h.t - t0) / 60000 / 1440 * w
+                let clamped = min(115, max(45, h.bpm))
+                let y = 58 - (clamped - 45) / 70 * 36
+                return (x, y)
+            }
+            if let f = pts.first {
+                p.move(to: CGPoint(x: f.0, y: f.1))
+                for pt in pts.dropFirst() {
+                    p.addLine(to: CGPoint(x: pt.0, y: pt.1))
+                }
+            }
+        }.stroke(Color.red.opacity(0.8), lineWidth: 1.2)
+
+        let highPoints = points.filter { $0.bpm - base >= 15 }
+        ForEach(Array(highPoints.enumerated()), id: \.offset) { _, h in
+            let x = Double(h.t - t0) / 60000 / 1440 * w - 1.75
+            let clamped = min(115, max(45, h.bpm))
+            let y = 58 - (clamped - 45) / 70 * 36 - 1.75
+            Circle().fill(Color.red).frame(width: 3.5, height: 3.5).offset(x: x, y: y)
+        }
+    }
+
+    @ViewBuilder
+    private func playheadLayer(w: CGFloat) -> some View {
+        Rectangle().fill(Color.primary).frame(width: 2, height: 64).offset(x: m / 1440 * w - 1, y: -2)
+        Circle().fill(Color.primary).frame(width: 12, height: 12)
+            .overlay(Circle().stroke(Color.card, lineWidth: 2))
+            .offset(x: m / 1440 * w - 6, y: -8)
     }
 }
 
