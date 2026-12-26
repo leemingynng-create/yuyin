@@ -548,8 +548,10 @@ private struct BandStatic: View, Equatable {
             }
         }.stroke(p.heart, lineWidth: dark ? 1.6 : 2.2)
         Path { path in
+            let cx: CGFloat = hrX + hrW / 2 - 5
             for mm in md.segM {
-                path.addEllipse(in: CGRect(x: hrX + hrW / 2 - 5, y: pad + md.y(mm) - 5, width: 10, height: 10))
+                let cy: CGFloat = CGFloat(pad + md.y(mm)) - 5
+                path.addEllipse(in: CGRect(x: cx, y: cy, width: 10, height: 10))
             }
         }.fill(p.talk)
     }

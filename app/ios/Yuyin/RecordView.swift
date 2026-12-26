@@ -330,7 +330,7 @@ struct Scrubber: View {
                 playheadLayer(w: w)
             }
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { v in onDrag(); m = min(1439, max(0, v.location.x / w * 1440)) })
+            .gesture(DragGesture(minimumDistance: 0).onChanged { v in onDrag(); m = min(1439.0, max(0.0, Double(v.location.x / w) * 1440.0)) })
         }.frame(height: 62)
     }
 
