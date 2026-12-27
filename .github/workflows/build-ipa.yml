@@ -1,8 +1,11 @@
 name: Build Unsigned IPA
 on:
-  push:
-    branches: [build-ipa]
   workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "iOS Bundle Identifier"
+        required: false
+        default: "com.yuyin.app"
 
 permissions:
   contents: read
@@ -16,11 +19,13 @@ jobs:
 
       - name: Generate Xcode project
         working-directory: app/ios
+        env:
+          BUNDLE_ID: ${{ inputs.bundle_id || 'com.yuyin.app' }}
         run: |
           brew install xcodegen
-          cat > Config.xcconfig <<'EOF'
+          cat > Config.xcconfig <<EOF
           YUYIN_TEAM =
-          YUYIN_BUNDLE_ID = com.xyb.yuyin
+          YUYIN_BUNDLE_ID = ${BUNDLE_ID}
           YUYIN_URL =
           YUYIN_TOKEN =
           YUYIN_ENTITLEMENTS = Yuyin/Yuyin-NoHealth.entitlements
