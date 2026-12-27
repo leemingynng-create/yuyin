@@ -10,7 +10,7 @@ mkdir -p "$M" && cd "$M"
 get() { # url file
   if [ -s "$2" ]; then return; fi
   echo "↓ $(basename "$2")"
-  curl -fL --retry 3 --progress-bar -o "$2.part" "$1" && mv "$2.part" "$2"
+  curl -fL -C - --retry 5 --retry-all-errors --progress-bar -o "$2.part" "$1" && mv "$2.part" "$2"
 }
 untar() { # url dir-inside-tar target-dir
   if [ -d "$3" ]; then echo "✓ $3"; return; fi

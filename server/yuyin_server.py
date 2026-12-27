@@ -2074,9 +2074,9 @@ def extra_signals(a, b):
     else:
         g = guess_sleep(datetime.date.fromtimestamp(a / 1000).isoformat())
         if g and g.get("start_unknown"):
-            out["sleep"] = [{"to": clock_of(g["b"]), "说明": "没戴手表；几点睡的看不出来，" + "，".join(g["why"][1:])}]
+            out["sleep"] = [{"from": "", "to": clock_of(g["b"]), "asleep_min": 0, "stages": {}, "说明": "没戴手表；几点睡的看不出来，" + "，".join(g["why"][1:])}]
         elif g:
-            out["sleep"] = [{"from": clock_of(g["a"]), "to": clock_of(g["b"]), "说明": "没戴手表，按手机推算的在床上时间：" + "，".join(g["why"])}]
+            out["sleep"] = [{"from": clock_of(g["a"]), "to": clock_of(g["b"]), "asleep_min": 0, "stages": {}, "说明": "没戴手表，按手机推算的在床上时间：" + "，".join(g["why"])}]
     wk = workouts(a, b)
     if wk:
         out["workout"] = [{"name": w["name"], "from": clock_of(w["a"]), "to": clock_of(w["b"]), "min": round((w["b"] - w["a"]) / 60000),

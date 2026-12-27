@@ -477,102 +477,145 @@ private struct BandStatic: View, Equatable {
     var body: some View {
         let md = model, p = Pal(dark: dark)
         GeometryReader { g in
-            let w = g.size.width, leftW = w * 0.34 - 12, hrX = w * 0.34, hrW = w * 0.12, rightX = w * 0.48, rightW = w * 0.52 - 12
+            let w = g.size.width
+            let leftW = w * 0.34 - 12
+            let hrX = w * 0.34
+            let hrW = w * 0.12
+            let rightX = w * 0.48
+            let rightW = w * 0.52 - 12
             ZStack(alignment: .topLeading) {
-                // 整点
-                ForEach(Array(stride(from: Int(ceil(md.m0 / 60)), through: Int(md.m1 / 60), by: 1)), id: \.self) { h in
-                    Rectangle().fill(p.grid).frame(width: w, height: 1).offset(y: pad + md.y(Double(h * 60)))
-                    Text(String(format: "%02d:00", h % 24)).font(.system(size: 10, weight: .medium).monospacedDigit()).foregroundStyle(p.faint)
-                        .frame(width: w - 8, alignment: .trailing).offset(y: pad + md.y(Double(h * 60)) - 13)
+                gridLayer(md: md, p: p, w: w, hrX: hrX, hrW: hrW)
+                runsLayer(md: md, p: p, rightX: rightX)
+                staysLayer(md: md, p: p, leftW: leftW)
+                heartLayer(md: md, p: p, hrX: hrX, hrW: hrW)
+                footerCard(md: md, p: p, w: w)
+                boxesLayer(md: md, p: p, rightX: rightX, rightW: rightW)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func gridLayer(md: ReplayModel, p: Pal, w: CGFloat, hrX: CGFloat, hrW: CGFloat) -> some View {
+        let hours = Array(stride(from: Int(ceil(md.m0 / 60)), through: Int(md.m1 / 60), by: 1))
+        ForEach(hours, id: \.self) { h in
+            let yPos = pad + md.y(Double(h * 60))
+            Rectangle().fill(p.grid).frame(width: w, height: 1).offset(y: yPos)
+            Text(String(format: "%02d:00", h % 24))
+                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                .foregroundStyle(p.faint)
+                .frame(width: w - 8, alignment: .trailing)
+                .offset(y: yPos - 13)
+        }
+        Rectangle().fill(p.spine).frame(width: 2, height: md.height).offset(x: hrX + hrW / 2 - 1, y: pad)
+    }
+
+    @ViewBuilder
+    private func runsLayer(md: ReplayModel, p: Pal, rightX: CGFloat) -> some View {
+        ForEach(["other", "music", "mixed", "speech"], id: \.self) { k in
+            Path { path in
+                for r in md.runs where r.kind == k {
+                    let y0 = pad + md.y(r.a)
+                    let h = max(2, pad + md.y(r.b) - y0)
+                    path.addRoundedRect(in: CGRect(x: rightX - 8, y: y0, width: 4, height: h), cornerSize: CGSize(width: 2, height: 2))
                 }
-                Rectangle().fill(p.spine).frame(width: 2, height: md.height).offset(x: hrX + hrW / 2 - 1, y: pad)
-                // 在干什么：贴着对话框左边的一条色带，一种声音一种颜色（安静不画）
-                ForEach(["other", "music", "mixed", "speech"], id: \.self) { k in
-                    Path { path in
-                        for r in md.runs where r.kind == k {
-                            let y0 = pad + md.y(r.a)
-                            path.addRoundedRect(in: CGRect(x: rightX - 8, y: y0, width: 4, height: max(2, pad + md.y(r.b) - y0)), cornerSize: CGSize(width: 2, height: 2))
-                        }
-                    }.fill(p.kind(k))
-                }
-                // 地点
-                ForEach(md.stays) { s in
-                    let y0 = pad + md.y(s.a), hh = max(40, md.y(s.b) - md.y(s.a) - 3)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(displayName(s.name)).font(.system(size: 13, weight: .bold)).lineLimit(1)
-                        Text(String(localized: "待了 \(dur(Int((s.b - s.a) * 60000)))")).font(.system(size: 11)).opacity(0.8)
-                    }
-                    .foregroundStyle(p.stayInk).padding(8)
-                    .frame(width: leftW, height: hh, alignment: .topLeading)
-                    .background(p.stayBG, in: RoundedRectangle(cornerRadius: 10)).clipped()
-                    .offset(x: 12, y: y0)
-                }
-                // 心率线和每段对话开头的小圆点：各画成一条路径
-                Path { path in
-                    for (i, mm) in md.hrM.enumerated() {
-                        let pt = CGPoint(x: hrX + hrW * min(1, max(0, (md.hrV[i] - 55) / 50)), y: pad + md.y(mm))
-                        if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
-                    }
-                }.stroke(p.heart, lineWidth: dark ? 1.6 : 2.2)
-                Path { path in
-                    for mm in md.segM { path.addEllipse(in: CGRect(x: hrX + hrW / 2 - 5, y: pad + md.y(mm) - 5, width: 10, height: 10)) }
-                }.fill(p.talk)
-                // 这一天到这儿：收个尾
-                VStack(alignment: .leading, spacing: 7) {
-                    Text(md.live ? "今天到现在" : "这一天到这儿").font(.system(size: 12, weight: .semibold)).foregroundStyle(p.faint)
-                    Text("\(md.day.segments.count) 段对话 · \(md.day.clear) 句 · 去过 \(md.places) 个地方").font(.system(size: 16, weight: .bold)).foregroundStyle(p.ink)
-                    if let sm = md.day.sound_ms, !sm.isEmpty {
-                        HStack(spacing: 8) {
-                            ForEach(["speech", "mixed", "music", "other", "quiet"], id: \.self) { k in
-                                if let v = sm[k], v >= 30_000 {
-                                    HStack(spacing: 4) {
-                                        RoundedRectangle(cornerRadius: 1.5).fill(k == "quiet" ? p.grid : p.kind(k)).frame(width: 4, height: 11)
-                                        Text((["mixed": String(localized: "带音乐的人声"), "other": String(localized: "其他")][k] ?? ReplayModel.kindName[k] ?? k) + " " + dur(v).replacingOccurrences(of: " 分钟", with: "分")).font(.system(size: 11.5)).foregroundStyle(p.faint)
-                                    }
-                                }
+            }.fill(p.kind(k))
+        }
+    }
+
+    @ViewBuilder
+    private func staysLayer(md: ReplayModel, p: Pal, leftW: CGFloat) -> some View {
+        ForEach(md.stays) { s in
+            let y0 = pad + md.y(s.a)
+            let hh = max(40, md.y(s.b) - md.y(s.a) - 3)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(displayName(s.name)).font(.system(size: 13, weight: .bold)).lineLimit(1)
+                Text(String(localized: "待了 \(dur(Int((s.b - s.a) * 60000)))")).font(.system(size: 11)).opacity(0.8)
+            }
+            .foregroundStyle(p.stayInk).padding(8)
+            .frame(width: leftW, height: hh, alignment: .topLeading)
+            .background(p.stayBG, in: RoundedRectangle(cornerRadius: 10)).clipped()
+            .offset(x: 12, y: y0)
+        }
+    }
+
+    @ViewBuilder
+    private func heartLayer(md: ReplayModel, p: Pal, hrX: CGFloat, hrW: CGFloat) -> some View {
+        Path { path in
+            for (i, mm) in md.hrM.enumerated() {
+                let ratio = min(1, max(0, (md.hrV[i] - 55) / 50))
+                let pt = CGPoint(x: hrX + hrW * ratio, y: pad + md.y(mm))
+                if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            }
+        }.stroke(p.heart, lineWidth: dark ? 1.6 : 2.2)
+        Path { path in
+            let cx: CGFloat = hrX + hrW / 2 - 5
+            for mm in md.segM {
+                let cy: CGFloat = CGFloat(pad + md.y(mm)) - 5
+                path.addEllipse(in: CGRect(x: cx, y: cy, width: 10, height: 10))
+            }
+        }.fill(p.talk)
+    }
+
+    @ViewBuilder
+    private func footerCard(md: ReplayModel, p: Pal, w: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(md.live ? "今天到现在" : "这一天到这儿").font(.system(size: 12, weight: .semibold)).foregroundStyle(p.faint)
+            Text("\(md.day.segments.count) 段对话 · \(md.day.clear) 句 · 去过 \(md.places) 个地方").font(.system(size: 16, weight: .bold)).foregroundStyle(p.ink)
+            if let sm = md.day.sound_ms, !sm.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(["speech", "mixed", "music", "other", "quiet"], id: \.self) { k in
+                        if let v = sm[k], v >= 30_000 {
+                            let label = (["mixed": String(localized: "带音乐的人声"), "other": String(localized: "其他")][k] ?? ReplayModel.kindName[k] ?? k)
+                            let dText = dur(v).replacingOccurrences(of: " 分钟", with: "分")
+                            HStack(spacing: 4) {
+                                RoundedRectangle(cornerRadius: 1.5).fill(k == "quiet" ? p.grid : p.kind(k)).frame(width: 4, height: 11)
+                                Text(label + " " + dText).font(.system(size: 11.5)).foregroundStyle(p.faint)
                             }
-                        }.lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    if let k = md.peak {
-                        Divider().opacity(0.5)
-                        Text("心率最高的时候（不算走路）").font(.system(size: 12)).foregroundStyle(p.faint)
-                        HStack(spacing: 8) {
-                            Text("♥ \(k.bpm)").font(.system(size: 22, weight: .heavy).monospacedDigit()).foregroundStyle(p.heart)
-                            Text(hhmm(k.m) + (k.place.map { " · " + displayName($0) } ?? "")).font(.system(size: 14, weight: .semibold)).foregroundStyle(p.ink)
                         }
-                        if let t = k.said { Text("「\(t)」").font(.system(size: 13)).foregroundStyle(p.ink.opacity(0.85)).fixedSize(horizontal: false, vertical: true) }
                     }
+                }.lineLimit(1).minimumScaleFactor(0.7)
+            }
+            if let k = md.peak {
+                Divider().opacity(0.5)
+                Text("心率最高的时候（不算走路）").font(.system(size: 12)).foregroundStyle(p.faint)
+                HStack(spacing: 8) {
+                    Text("♥ \(k.bpm)").font(.system(size: 22, weight: .heavy).monospacedDigit()).foregroundStyle(p.heart)
+                    Text(hhmm(k.m) + (k.place.map { " · " + displayName($0) } ?? "")).font(.system(size: 14, weight: .semibold)).foregroundStyle(p.ink)
                 }
-                .padding(14).frame(width: w - 24, alignment: .leading)
-                .background(p.cardBG, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(p.cardLine, lineWidth: 1))
-                .offset(x: 12, y: pad + md.height + 22)
-                // 对话
-                ForEach(md.boxes) { b in
-                    if let seg = b.seg, b.faint {                        // 整段听不清：一行淡字，点开还能看
-                        Button { open(seg) } label: {
-                            Text(b.head).font(.system(size: 12)).foregroundStyle(p.faint)
-                                .padding(.horizontal, 9).frame(width: rightW, height: b.h, alignment: .leading)
-                                .background(p.grid.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
-                        }.buttonStyle(.plain).offset(x: rightX, y: pad + b.y)
-                    } else if let seg = b.seg {
-                        Button { open(seg) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(b.head).font(.system(size: 12, weight: .bold)).foregroundStyle(p.talk)
-                                Text(Self.rich(b.lines, ink: p.ink)).font(.system(size: 12)).lineLimit(b.limit)
-                            }
-                            .padding(.horizontal, 9).padding(.vertical, 7)
-                            .frame(width: rightW, height: b.h, alignment: .topLeading)
-                            .background(p.talkFill, in: RoundedRectangle(cornerRadius: 10))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(p.talk, lineWidth: dark ? 1.5 : 2))
-                        }.buttonStyle(.plain).offset(x: rightX, y: pad + b.y)
-                    } else {                                           // 一段音乐：只有一行字
-                        Text(b.head).font(.system(size: 12, weight: .semibold)).foregroundStyle(p.kind("music"))
-                            .padding(.horizontal, 9).frame(width: rightW, height: b.h, alignment: .leading)
-                            .background(p.kind("music").opacity(dark ? 0.14 : 0.10), in: RoundedRectangle(cornerRadius: 8))
-                            .offset(x: rightX, y: pad + b.y)
+                if let t = k.said { Text("「\(t)」").font(.system(size: 13)).foregroundStyle(p.ink.opacity(0.85)).fixedSize(horizontal: false, vertical: true) }
+            }
+        }
+        .padding(14).frame(width: w - 24, alignment: .leading)
+        .background(p.cardBG, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(p.cardLine, lineWidth: 1))
+        .offset(x: 12, y: pad + md.height + 22)
+    }
+
+    @ViewBuilder
+    private func boxesLayer(md: ReplayModel, p: Pal, rightX: CGFloat, rightW: CGFloat) -> some View {
+        ForEach(md.boxes) { b in
+            if let seg = b.seg, b.faint {
+                Button { open(seg) } label: {
+                    Text(b.head).font(.system(size: 12)).foregroundStyle(p.faint)
+                        .padding(.horizontal, 9).frame(width: rightW, height: b.h, alignment: .leading)
+                        .background(p.grid.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
+                }.buttonStyle(.plain).offset(x: rightX, y: pad + b.y)
+            } else if let seg = b.seg {
+                Button { open(seg) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(b.head).font(.system(size: 12, weight: .bold)).foregroundStyle(p.talk)
+                        Text(Self.rich(b.lines, ink: p.ink)).font(.system(size: 12)).lineLimit(b.limit)
                     }
-                }
+                    .padding(.horizontal, 9).padding(.vertical, 7)
+                    .frame(width: rightW, height: b.h, alignment: .topLeading)
+                    .background(p.talkFill, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(p.talk, lineWidth: dark ? 1.5 : 2))
+                }.buttonStyle(.plain).offset(x: rightX, y: pad + b.y)
+            } else {
+                Text(b.head).font(.system(size: 12, weight: .semibold)).foregroundStyle(p.kind("music"))
+                    .padding(.horizontal, 9).frame(width: rightW, height: b.h, alignment: .leading)
+                    .background(p.kind("music").opacity(dark ? 0.14 : 0.10), in: RoundedRectangle(cornerRadius: 8))
+                    .offset(x: rightX, y: pad + b.y)
             }
         }
     }
